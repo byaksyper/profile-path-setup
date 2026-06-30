@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Print PATH entries with existence and duplicate markers.
+set -eu
+
+show_help() {
+  cat <<'EOF'
+usage: path-report [--missing-only]
+
+Print each PATH entry in order. Directories that do not exist are marked
+missing; repeated entries are marked duplicate.
+EOF
+}
+
+missing_only=0
+for arg in "$@"; do
+  case "$arg" in
+    --missing-only) missing_only=1 ;;
+    -h|--help) show_help; exit 0 ;;
+    *) printf 'unknown option: %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+
+seen=""
+index=0
+old_ifs=$IFS
+IFS=:
+for entry in $PATH; do
+  index=$((index + 1))
+  [ -n "$entry" ] || continue
+  status=present
+  if [ ! -d "$entry" ]; then
+    status=missing
+  fi
+  case ":${seen}:" in
+    *":${entry}:"*) status="${status},duplicate" ;;
+  esac
+  seen="${seen}:${entry}"
+  if [ "$missing_only" -eq 1 ] && [ "$status" = "present" ]; then
+    continue
+  fi
+  printf '%2d %-20s %s\n' "$index" "$status" "$entry"
+done
+IFS=$old_ifs
