@@ -1,0 +1,15 @@
+# Shared ssh client defaults.
+# Copy to ~/.ssh/config and keep permissions at 600.
+
+Host *
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+    AddKeysToAgent yes
+
+Host github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+
+Host internal-*
+    ForwardAgent no
+    StrictHostKeyChecking yes
